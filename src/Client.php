@@ -81,6 +81,24 @@ final class Client
     }
 
     /**
+     * List worker tasks without claiming them.
+     * @param array<string, scalar|null> $query
+     * @return array{items: list<array<string, mixed>>, has_more: bool}
+     */
+    public function listWorkerTasks(array $query = []): array
+    {
+        $data = $this->transport->request('GET', '/workers/tasks', null, $query);
+        if (is_array($data) && array_is_list($data)) {
+            return ['items' => $data, 'has_more' => false];
+        }
+        if (!is_array($data['items'] ?? null) || !array_is_list($data['items']) || !is_bool($data['has_more'] ?? null)) {
+            throw new Exception\Orch8Exception('Invalid worker task page');
+        }
+
+        return ['items' => $data['items'], 'has_more' => $data['has_more']];
+    }
+
+    /**
      * Escape hatch for endpoints without a typed wrapper. `$path` is relative
      * to the base URL (e.g. `/workers`). Safe methods are retried.
      *

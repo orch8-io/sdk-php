@@ -275,3 +275,9 @@ node conformance/run.mjs --bind-host 0.0.0.0 --advertise-host host.docker.intern
 ## License
 
 MIT
+
+## Worker task listings
+
+Use `$client->listWorkerTasks(['limit' => 50])` to inspect tasks without claiming them.
+On engine 0.8.1, advance `offset` by the number of returned tasks while
+`has_more` is true. Older engines return arrays without a continuation flag.

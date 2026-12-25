@@ -69,6 +69,19 @@ final class ClientTest extends TestCase
         self::assertSame('/api/v1/jobs/a%2Fb%20c', $http->last()->getUri()->getPath());
     }
 
+    public function testWorkerTaskPages(): void
+    {
+        $items = [['id' => 't1']];
+        $http = new FakeHttpClient([
+            FakeHttpClient::json(200, ['items' => $items, 'has_more' => true]),
+            FakeHttpClient::json(200, $items),
+        ]);
+        $client = $this->client($http);
+        self::assertSame(['items' => $items, 'has_more' => true], $client->listWorkerTasks(['limit' => 1]));
+        self::assertSame('/api/v1/workers/tasks?limit=1', $http->last()->getRequestTarget());
+        self::assertSame(['items' => $items, 'has_more' => false], $client->listWorkerTasks());
+    }
+
     public function testListQueryStringsDropNullsAndEncode(): void
     {
         $http = new FakeHttpClient([FakeHttpClient::json(200, [['id' => 'i1', 'state' => 'running']])]);
